@@ -191,7 +191,7 @@ export function AssetsPage() {
                       <td className="py-3 text-muted-foreground">{asset.asset_class}</td>
                       <td className="py-3 text-center">
                         {isSensored(asset) ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--sc-green)' }}>
+                          <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--brand-green)' }}>
                             <Wifi className="w-3 h-3" /> Live
                           </span>
                         ) : (

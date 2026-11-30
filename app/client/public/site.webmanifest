@@ -1,6 +1,6 @@
 {
-  "name": "pdm-ops-console",
-  "short_name": "pdm-ops-console",
+  "name": "Lowcountry PdM Console",
+  "short_name": "Lowcountry PdM Console",
   "icons": [
     {
       "src": "/favicon-192x192.png",

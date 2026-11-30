@@ -23,7 +23,7 @@ interface ReliabilityData {
   critical_assets: number;
   warning_assets: number;
   healthy_assets: number;
-  fleet_availability_pct: number;
+  pct_assets_healthy: number;
 }
 
 interface StationStatus {
@@ -158,7 +158,7 @@ export function FleetPage() {
             <>
               <KPICard label="Assets Needing Attention" value={kpis.assets_needing_attention} icon={<AlertTriangle className="w-4 h-4" style={{ color: 'var(--status-hi)' }} />} accentColor="var(--status-hi)" />
               <KPICard label="Open Emergency WOs" value={kpis.open_emergency_work_orders} icon={<Zap className="w-4 h-4" style={{ color: 'var(--status-mid)' }} />} accentColor="var(--status-mid)" />
-              <KPICard label="Fleet Avg Health" value={kpis.fleet_avg_health} icon={<Activity className="w-4 h-4" style={{ color: 'var(--sc-blue)' }} />} accentColor="var(--sc-blue)" />
+              <KPICard label="Fleet Avg Health" value={kpis.fleet_avg_health} icon={<Activity className="w-4 h-4" style={{ color: 'var(--brand-blue)' }} />} accentColor="var(--brand-blue)" />
               <KPICard label="Assets Monitored" value={kpis.assets_monitored} icon={<BarChart3 className="w-4 h-4" style={{ color: 'var(--status-ok)' }} />} accentColor="var(--status-ok)" />
             </>
           )}
@@ -172,8 +172,8 @@ export function FleetPage() {
             <CardContent className="pt-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div>
-                  <div className="text-xs text-muted-foreground font-medium">Availability</div>
-                  <div className="text-2xl font-bold mt-1" style={{ color: 'var(--sc-blue)' }}>{reliability.fleet_availability_pct}%</div>
+                  <div className="text-xs text-muted-foreground font-medium">Assets Healthy</div>
+                  <div className="text-2xl font-bold mt-1" style={{ color: 'var(--brand-blue)' }}>{reliability.pct_assets_healthy}%</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground font-medium">Healthy Assets</div>

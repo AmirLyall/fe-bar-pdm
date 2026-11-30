@@ -1,38 +1,39 @@
+# Bundle for the PdM Ops Console (AppKit: React client + Express server).
+# Deploy after the root bundle so the Lakebase project, synced tables, and Genie space exist.
 bundle:
-  name: pdm-ops-console
-
-variables:
-  postgres_branch:
-    description: Full Lakebase Postgres branch resource name. Obtain by running `databricks postgres list-branches {project-name}`, select the desired item from the output array and use its .name value. Requires the project resource name.
-  postgres_database:
-    description: Full Lakebase Postgres database resource name. Obtain by running `databricks postgres list-databases {branch-name}`, select the desired item from the output array and use its .name value. Requires the branch resource name.
+  name: lowcountry-pdm-console
 
 resources:
   apps:
     app:
-      name: "pdm-ops-console"
-      description: "A Databricks App powered by AppKit"
+      name: lowcountry-pdm-console
+      description: Predictive maintenance console for Lowcountry Power & Light reliability engineers and planners
       source_code_path: ./
 
-      # Enable on behalf of user API scopes for Genie integration
-      user_api_scopes:
-        - dashboards.genie
-        - sql
-
-      # The resources which this app has access to.
+      # Resources the app's service principal is granted access to
       resources:
         - name: postgres
           postgres:
-            branch: ${var.postgres_branch}
-            database: ${var.postgres_database}
+            branch: projects/lowcountry-pdm/branches/production
+            database: projects/lowcountry-pdm/branches/production/databases/databricks-postgres
             permission: CAN_CONNECT_AND_CREATE
+        - name: llm
+          serving_endpoint:
+            name: databricks-meta-llama-3-3-70b-instruct
+            permission: CAN_QUERY
+        # Genie space from genie/deploy.py (id in genie/space_id.txt) and the warehouse it runs on
+        - name: genie
+          genie_space:
+            name: Lowcountry Power & Light Predictive Maintenance
+            space_id: 01f1ecd3e2481c4c9fc1b73201b9c5a5
+            permission: CAN_RUN
+        - name: warehouse
+          sql_warehouse:
+            id: 0aea588f758c57f8
+            permission: CAN_USE
 
 targets:
   default:
     default: true
     workspace:
       host: https://adb-3438839487639471.11.azuredatabricks.net
-
-    variables:
-      postgres_branch: projects/pdm-ops/branches/production
-      postgres_database: projects/pdm-ops/branches/production/databases/databricks-postgres

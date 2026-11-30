@@ -127,7 +127,7 @@ const getScoreColor = (score: number, type: 'health' | 'risk' | 'criticality'): 
     if (score >= 30) return 'var(--status-lo)';
     return 'var(--status-ok)';
   }
-  return 'var(--sc-blue)';
+  return 'var(--brand-blue)';
 };
 
 interface ScoreCardProps {
@@ -277,13 +277,13 @@ function BearingTempChart({ data, height = 200, yMin = 140, yMax = 200, warningT
         />
 
         {/* Line series */}
-        <path d={pathString} stroke="var(--sc-blue)" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={pathString} stroke="var(--brand-blue)" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
 
         {/* Area under line */}
         <defs>
           <linearGradient id="tempGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="var(--sc-blue)" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="var(--sc-blue)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--brand-blue)" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="var(--brand-blue)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path
@@ -293,7 +293,7 @@ function BearingTempChart({ data, height = 200, yMin = 140, yMax = 200, warningT
 
         {/* Data points */}
         {points.map((point, idx) => (
-          <circle key={`point-${idx}`} cx={point.x} cy={point.y} r="1.6" fill="var(--sc-blue)" opacity="0.5" />
+          <circle key={`point-${idx}`} cx={point.x} cy={point.y} r="1.6" fill="var(--brand-blue)" opacity="0.5" />
         ))}
 
         {/* Bottom axis labels (time) */}
@@ -320,7 +320,7 @@ function BearingTempChart({ data, height = 200, yMin = 140, yMax = 200, warningT
       {/* Legend */}
       <div className="flex gap-4 mt-4 text-xs">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded" style={{ background: 'var(--sc-blue)' }} />
+          <div className="w-3 h-3 rounded" style={{ background: 'var(--brand-blue)' }} />
           <span className="text-muted-foreground">Temperature</span>
         </div>
         <div className="flex items-center gap-2">
@@ -568,7 +568,7 @@ export function AssetDetailPage() {
                 <div className="text-xs text-muted-foreground font-medium">Anomaly Score</div>
                 <div
                   className="text-3xl font-bold mt-2"
-                  style={{ color: 'var(--sc-blue)' }}
+                  style={{ color: 'var(--brand-blue)' }}
                 >
                   {asset.anomaly_score?.toFixed(2) || 'N/A'}
                 </div>
@@ -641,7 +641,7 @@ export function AssetDetailPage() {
               {/* Live Bearing Temperature Chart */}
               <Card className="border border-border">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">LIVE Bearing Temperature (Plant Historian continuous)</CardTitle>
+                  <CardTitle className="text-base">Live Bearing Temperature (historian, continuous)</CardTitle>
                   <div className="flex gap-4 mt-2 text-xs">
                     <div>
                       <span className="text-muted-foreground">Latest: </span>
@@ -678,7 +678,7 @@ export function AssetDetailPage() {
                             className="flex-1 rounded-t"
                             style={{
                               height: `${height}%`,
-                              background: 'var(--sc-green)',
+                              background: 'var(--brand-green)',
                             }}
                           />
                         );
@@ -712,7 +712,7 @@ export function AssetDetailPage() {
                             className="flex-1 rounded-t"
                             style={{
                               height: `${height}%`,
-                              background: 'var(--sc-teal)',
+                              background: 'var(--brand-teal)',
                             }}
                           />
                         );

@@ -1,8 +1,11 @@
 command: ['npm', 'run', 'start']
 env:
+  # Lakebase endpoint, resolved from the app's postgres resource in databricks.yml
   - name: LAKEBASE_ENDPOINT
     valueFrom: postgres
+  # Genie space created by genie/deploy.py
   - name: DATABRICKS_GENIE_SPACE_ID
-    value: '01f1c6713f3f1947991871d7d4eab98e'
+    value: '01f1ecd3e2481c4c9fc1b73201b9c5a5'
+  # Non-reasoning instruct model: returns plain text content, which keeps parsing simple
   - name: DATABRICKS_SERVING_ENDPOINT_NAME
     value: 'databricks-meta-llama-3-3-70b-instruct'

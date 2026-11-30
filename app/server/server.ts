@@ -1,14 +1,21 @@
+/**
+ * PdM Ops Console server: AppKit wires up Lakebase, Genie, and Model Serving, then
+ * registers the app's API routes. Resource IDs come from app.yaml, not code.
+ */
 import { createApp, lakebase, genie, serving, server } from '@databricks/appkit';
-import { setupSampleLakebaseRoutes } from './routes/lakebase/pdm-routes';
+import { setupPdmRoutes } from './routes/pdm-routes';
+
+const genieSpaceId = process.env.DATABRICKS_GENIE_SPACE_ID;
+if (!genieSpaceId) throw new Error('DATABRICKS_GENIE_SPACE_ID is not set');
 
 createApp({
   plugins: [
-    lakebase(),
-    genie({ spaces: { default: '01f1c6713f3f1947991871d7d4eab98e' } }),
+    lakebase(), // Postgres pool for the Lakebase endpoint in LAKEBASE_ENDPOINT
+    genie({ spaces: { default: genieSpaceId } }),
     serving({ endpoints: { llm: { env: 'DATABRICKS_SERVING_ENDPOINT_NAME' } } }),
     server(),
   ],
   async onPluginsReady(appkit) {
-    await setupSampleLakebaseRoutes(appkit);
+    await setupPdmRoutes(appkit);
   },
 }).catch(console.error);

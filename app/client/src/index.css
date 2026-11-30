@@ -1,50 +1,48 @@
 @import "@databricks/appkit-ui/styles.css";
 
-/* ---- Lowcountry Power & Light brand (muted BuGn-anchored palette) + semantic status tokens ----
-   Palette intentionally restrained: a single green family (ColorBrewer BuGn) carries the
-   chrome and charts, with low-saturation warm tones reserved for severity so an operator
-   can still read urgency at a glance. */
+/* Lowcountry Power & Light theme.
+   One restrained coastal family (deep marsh teal + slate) carries the chrome and charts.
+   Severity uses low-saturation warm tones so an operator reads urgency at a glance without
+   the screen shouting; icons and labels reinforce colour for colour-blind users. */
 :root {
-  --primary: #0a531c;                /* Lowcountry Power & Light dark green */
+  --primary: #0f4c5c;                /* deep marsh teal */
   --primary-foreground: #ffffff;
-  --ring: #0a531c;
+  --ring: #0f4c5c;
 
-  --sc-green: #2ca25f;               /* muted brand green (BuGn) */
-  --sc-lime: #7ca85f;                /* muted lime accent */
-  --sc-navy: #335a73;                /* muted navy */
-  --sc-blue: #4a6b82;                /* data accent (muted slate-navy) */
-  --sc-teal: #66c2a4;               /* secondary data accent (BuGn teal-green) */
+  --brand-green: #2a7f62;            /* positive accents */
+  --brand-blue: #3e6a85;             /* primary data accent (slate) */
+  --brand-teal: #5fa8a0;             /* secondary data accent */
 
-  /* Semantic status tokens — desaturated so the UI stays calm; glyphs reinforce meaning */
-  --status-hi: #b4553e;              /* Needs attention (muted clay) */
+  /* Status tokens: line/fill colour, tinted background, and readable ink for text */
+  --status-hi: #b4553e;              /* Needs attention (clay) */
   --status-hi-bg: #f2e4df;
   --status-hi-ink: #7a3523;
 
-  --status-mid: #bf9b4e;             /* Warning (muted ochre) */
+  --status-mid: #bf9b4e;             /* Warning (ochre) */
   --status-mid-bg: #f3ecda;
   --status-mid-ink: #7d6220;
 
-  --status-lo: #5b7f9c;              /* Monitor (muted slate) */
+  --status-lo: #5b7f9c;              /* Monitor (slate) */
   --status-lo-bg: #e7edf1;
   --status-lo-ink: #3b5468;
 
-  --status-ok: #4f9d6b;              /* Healthy (muted green) */
+  --status-ok: #4f9d6b;              /* Healthy (green) */
   --status-ok-bg: #e5f0e9;
   --status-ok-ink: #2f6243;
 
-  /* Chart series — BuGn sequential family + one warm accent */
-  --chart-1: #006d2c;
-  --chart-2: #2ca25f;
-  --chart-3: #66c2a4;
-  --chart-4: #b2e2e2;
+  /* Chart series: teal sequential family plus one warm accent */
+  --chart-1: #0f4c5c;
+  --chart-2: #2a7f7a;
+  --chart-3: #5fa8a0;
+  --chart-4: #b7dcd6;
   --chart-5: #bf9b4e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary: #7ca85f;
-    --primary-foreground: #05250d;
-    --ring: #7ca85f;
+    --primary: #6fb7ae;
+    --primary-foreground: #06232a;
+    --ring: #6fb7ae;
 
     --status-hi: #d98e76;
     --status-mid: #d8bd77;

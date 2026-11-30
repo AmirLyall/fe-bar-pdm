@@ -1,0 +1,71 @@
+# Lakebase (managed Postgres) for the app's operational reads and writes.
+#
+# Why Lakebase and not the SQL warehouse: the app polls live telemetry every few seconds and
+# writes work-order requests back. That is OLTP traffic (many small, low-latency queries and
+# row-level writes), which Postgres serves cheaply. Analytics stays on the warehouse.
+#
+# Three synced tables copy governed Delta tables into Postgres:
+#   - gold asset health and work orders: SNAPSHOT, refreshed after each pipeline run
+#   - raw sensor events: CONTINUOUS, so the live chart is seconds behind Zerobus
+resources:
+  schemas:
+    lakebase_sync:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}_sync
+      comment: Checkpoints and event logs for the Lakebase sync pipelines
+
+  postgres_projects:
+    pdm_ops:
+      project_id: lowcountry-pdm
+      display_name: Lowcountry PdM Ops
+      pg_version: 17
+      default_endpoint_settings:
+        autoscaling_limit_min_cu: 0.5
+        autoscaling_limit_max_cu: 2
+
+  # Registers the Postgres database in Unity Catalog so synced tables have a UC home.
+  # References between resources (branch, postgres_database) give the deploy its ordering.
+  postgres_catalogs:
+    pdm_ops_catalog:
+      catalog_id: lowcountry_pdm_lb
+      branch: ${resources.postgres_projects.pdm_ops.name}/branches/production
+      postgres_database: databricks_postgres
+      create_database_if_missing: true
+
+  postgres_synced_tables:
+    asset_health:
+      synced_table_id: lowcountry_pdm_lb.public.pdm_gold_asset_health
+      source_table_full_name: ${var.catalog}.${var.schema}.pdm_gold_asset_health
+      primary_key_columns: [asset_id]
+      scheduling_policy: SNAPSHOT
+      branch: ${resources.postgres_catalogs.pdm_ops_catalog.branch}
+      postgres_database: ${resources.postgres_catalogs.pdm_ops_catalog.postgres_database}
+      create_database_objects_if_missing: true
+      new_pipeline_spec:
+        storage_catalog: ${var.catalog}
+        storage_schema: ${resources.schemas.lakebase_sync.name}
+
+    work_orders:
+      synced_table_id: lowcountry_pdm_lb.public.pdm_fact_work_order
+      source_table_full_name: ${var.catalog}.${var.schema}.pdm_fact_work_order
+      primary_key_columns: [wo_id]
+      scheduling_policy: SNAPSHOT
+      branch: ${resources.postgres_catalogs.pdm_ops_catalog.branch}
+      postgres_database: ${resources.postgres_catalogs.pdm_ops_catalog.postgres_database}
+      create_database_objects_if_missing: true
+      new_pipeline_spec:
+        storage_catalog: ${var.catalog}
+        storage_schema: ${resources.schemas.lakebase_sync.name}
+
+    sensor_events:
+      synced_table_id: lowcountry_pdm_lb.public.pdm_raw_sensor_events
+      source_table_full_name: ${var.catalog}.${var.schema}.pdm_raw_sensor_events
+      # One reading per tag per timestamp
+      primary_key_columns: [tag_name, event_time_micros]
+      scheduling_policy: CONTINUOUS
+      branch: ${resources.postgres_catalogs.pdm_ops_catalog.branch}
+      postgres_database: ${resources.postgres_catalogs.pdm_ops_catalog.postgres_database}
+      create_database_objects_if_missing: true
+      new_pipeline_spec:
+        storage_catalog: ${var.catalog}
+        storage_schema: ${resources.schemas.lakebase_sync.name}
