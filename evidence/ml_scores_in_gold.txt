@@ -1,0 +1,10 @@
+> SELECT asset_id, station_id, risk_score, health_score, status, failure_prob_30d, anomaly_score, predicted_ttf_days, model_version FROM alyall.lowcountry_pdm.pdm_gold_asset_health WHERE has_sensor ORDER BY failure_prob_30d DESC
+asset_id | station_id | risk_score | health_score | status | failure_prob_30d | anomaly_score | predicted_ttf_days | model_version
+MRS4-IDFANE | MARSH | 79.0 | 41.0 | Needs attention | 0.8652 | 0.926 | 21.6 | failure_prob v1, anomaly v1
+OAK1-CTG | OAKDALE | 53.0 | 60.0 | Warning | 0.0171 | 0.219 | 862.0 | failure_prob v1, anomaly v1
+PNY2-CTG | PINEY | 18.0 | 87.0 | Healthy | 0.0135 | 0.175 | 862.0 | failure_prob v1, anomaly v1
+CYP3-TG | CYPRESS | 22.0 | 84.0 | Healthy | 0.0102 | 0.017 | 860.0 | failure_prob v1, anomaly v1
+HRN1-HTG | HERON | 21.0 | 84.0 | Healthy | 0.0102 | 0.12 | 860.0 | failure_prob v1, anomaly v1
+MRS4-BFPA | MARSH | 20.0 | 85.0 | Healthy | 0.0035 | 0.264 | 698.0 | failure_prob v1, anomaly v1
+HBR2-IDFANE | HARBOR | 14.0 | 90.0 | Healthy | 0.0035 | 0.425 | 698.0 | failure_prob v1, anomaly v1
+
