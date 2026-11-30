@@ -11,6 +11,9 @@ variables:
     default: alyall
   schema:
     default: lowcountry_pdm
+  warehouse_id:
+    description: SQL warehouse for the metric view task and Genie
+    default: 0aea588f758c57f8
 
 targets:
   dev:

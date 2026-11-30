@@ -1,0 +1,9 @@
+> SELECT Station, round(MEASURE(`WEFOR Pct`),2) wefor_pct, round(MEASURE(`Availability Pct`),2) availability_pct, round(MEASURE(`Net Capacity Factor Pct`),1) ncf_pct, MEASURE(`Forced Outage Events`) trips, round(MEASURE(`Reactive Pct`),1) reactive_pct FROM alyall.lowcountry_pdm.pdm_mv_fleet_reliability WHERE Month >= add_months(current_date(), -12) GROUP BY Station ORDER BY wefor_pct DESC
+Station | wefor_pct | availability_pct | ncf_pct | trips | reactive_pct
+HERON | 0.81 | 99.19 | 64.1 | 2 | 42.1
+HARBOR | 0.61 | 99.39 | 68.3 | 4 | 34.9
+PINEY | 0.54 | 99.46 | 67.0 | 5 | 22.0
+CYPRESS | 0.26 | 99.74 | 67.4 | 2 | 29.2
+MARSH | 0.22 | 99.78 | 68.1 | 4 | 37.1
+OAKDALE | 0.00 | 100.00 | 69.6 | 0 | 39.5
+

@@ -23,6 +23,12 @@ resources:
           depends_on: [{task_key: score}]
           pipeline_task:
             pipeline_id: ${resources.pipelines.pdm_pipeline.id}
+        - task_key: metric_view
+          depends_on: [{task_key: publish}]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/semantic/fleet_reliability.sql
 
     pdm_train:
       name: lowcountry-pdm-train

@@ -2,68 +2,178 @@
   "version": 2,
   "config": {
     "sample_questions": [
-      {"id": "10000000000000000000000000000001", "question": ["Which assets are at the highest risk of failure right now?"]},
-      {"id": "10000000000000000000000000000002", "question": ["What is driving the risk on Marsh Creek Unit 4's ID Fan East?"]},
-      {"id": "10000000000000000000000000000003", "question": ["Show the forced outage rate (WEFOR) by station this year"]},
-      {"id": "10000000000000000000000000000004", "question": ["Which stations need attention?"]},
-      {"id": "10000000000000000000000000000005", "question": ["How many open emergency work orders do we have, and on what equipment?"]}
+      {
+        "id": "10000000000000000000000000000001",
+        "question": [
+          "Which assets are at the highest risk of failure right now?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000002",
+        "question": [
+          "What is driving the risk on Marsh Creek Unit 4's ID Fan East?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000003",
+        "question": [
+          "Show the forced outage rate (WEFOR) by station over the last 12 months"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000004",
+        "question": [
+          "Which stations need attention?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000005",
+        "question": [
+          "How many open emergency work orders do we have, and on what equipment?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000006",
+        "question": [
+          "When is the next planned outage on Marsh Creek Unit 4?"
+        ]
+      }
     ]
   },
   "data_sources": {
     "tables": [
-      {"identifier": "alyall.lowcountry_pdm.pdm_dim_asset"},
-      {"identifier": "alyall.lowcountry_pdm.pdm_dim_sensor"},
-      {"identifier": "alyall.lowcountry_pdm.pdm_dim_station"},
-      {"identifier": "alyall.lowcountry_pdm.pdm_dim_unit"},
-      {"identifier": "alyall.lowcountry_pdm.pdm_fact_outage"},
-      {"identifier": "alyall.lowcountry_pdm.pdm_fact_work_order"},
-      {"identifier": "alyall.lowcountry_pdm.pdm_gold_asset_health"},
-      {"identifier": "alyall.lowcountry_pdm.pdm_mv_fleet_reliability"}
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_dim_asset"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_dim_sensor"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_dim_station"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_dim_unit"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_fact_maint_schedule"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_fact_outage"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_fact_work_order"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_gold_asset_health"
+      },
+      {
+        "identifier": "alyall.lowcountry_pdm.pdm_mv_fleet_reliability"
+      }
     ]
   },
   "instructions": {
     "example_question_sqls": [
       {
         "id": "20000000000000000000000000000001",
-        "question": ["Which assets are at the highest risk of failure?"],
-        "sql": ["SELECT asset_id, asset_name, station_id, risk_score, health_score, status\nFROM alyall.`lowcountry_pdm`.pdm_gold_asset_health\nORDER BY risk_score DESC\nLIMIT 10"]
+        "question": [
+          "Which assets are at the highest risk of failure?"
+        ],
+        "sql": [
+          "SELECT asset_id, asset_name, station_id, risk_score, health_score, status, failure_prob_30d, predicted_ttf_days\n",
+          "FROM alyall.lowcountry_pdm.pdm_gold_asset_health\n",
+          "ORDER BY risk_score DESC\n",
+          "LIMIT 10"
+        ]
       },
       {
         "id": "20000000000000000000000000000002",
-        "question": ["What is driving the risk on Marsh Creek Unit 4's ID Fan East?"],
-        "sql": ["SELECT asset_id, asset_name, bearing_temp_latest, bearing_temp_roc_per_day,\n       vibration_latest, motor_current_std_recent, open_emergency, corrective_90d,\n       risk_score, status\nFROM alyall.`lowcountry_pdm`.pdm_gold_asset_health\nWHERE asset_id = 'MRS4-IDFANE'"]
+        "question": [
+          "What is driving the risk on Marsh Creek Unit 4's ID Fan East?"
+        ],
+        "sql": [
+          "SELECT asset_id, asset_name, bearing_temp_latest, bearing_temp_roc_per_day, vibration_latest, motor_current_std_recent,\n",
+          "  open_emergency, corrective_90d, risk_score, failure_prob_30d, anomaly_score, predicted_ttf_days, status\n",
+          "FROM alyall.lowcountry_pdm.pdm_gold_asset_health\n",
+          "WHERE asset_id = 'MRS4-IDFANE'"
+        ]
       },
       {
         "id": "20000000000000000000000000000003",
-        "question": ["Show the forced outage rate (WEFOR) by station this year"],
-        "sql": ["SELECT `Station`, ROUND(MEASURE(`WEFOR Pct`),2) AS wefor_pct,\n       MEASURE(`Forced Outage Events`) AS trips\nFROM alyall.`lowcountry_pdm`.pdm_mv_fleet_reliability\nWHERE `Year` = 2026\nGROUP BY `Station`\nORDER BY wefor_pct DESC"]
+        "question": [
+          "Show the forced outage rate (WEFOR) by station over the last 12 months"
+        ],
+        "sql": [
+          "SELECT `Station`, ROUND(MEASURE(`WEFOR Pct`), 2) AS wefor_pct, MEASURE(`Forced Outage Events`) AS trips\n",
+          "FROM alyall.lowcountry_pdm.pdm_mv_fleet_reliability\n",
+          "WHERE `Month` >= add_months(trunc(current_date(), 'MM'), -12)\n",
+          "GROUP BY `Station`\n",
+          "ORDER BY wefor_pct DESC"
+        ]
       },
       {
         "id": "20000000000000000000000000000004",
-        "question": ["Which stations need attention?"],
-        "sql": ["SELECT station_id, MAX(risk_score) AS worst_asset_risk,\n       SUM(CASE WHEN status = 'Needs attention' THEN 1 ELSE 0 END) AS critical_assets,\n       SUM(CASE WHEN status = 'Warning' THEN 1 ELSE 0 END) AS warning_assets\nFROM alyall.`lowcountry_pdm`.pdm_gold_asset_health\nGROUP BY station_id\nORDER BY worst_asset_risk DESC"]
+        "question": [
+          "Which stations need attention?"
+        ],
+        "sql": [
+          "SELECT station_id, MAX(risk_score) AS worst_asset_risk,\n",
+          "  SUM(CASE WHEN status = 'Needs attention' THEN 1 ELSE 0 END) AS critical_assets,\n",
+          "  SUM(CASE WHEN status = 'Warning' THEN 1 ELSE 0 END) AS warning_assets\n",
+          "FROM alyall.lowcountry_pdm.pdm_gold_asset_health\n",
+          "GROUP BY station_id\n",
+          "ORDER BY worst_asset_risk DESC"
+        ]
       },
       {
         "id": "20000000000000000000000000000005",
-        "question": ["How many open emergency work orders do we have, and on what equipment?"],
-        "sql": ["SELECT w.wo_id, w.asset_id, a.asset_name, a.unit_id, w.open_date, w.failure_code, w.description\nFROM alyall.`lowcountry_pdm`.pdm_fact_work_order w\nJOIN alyall.`lowcountry_pdm`.pdm_dim_asset a ON w.asset_id = a.asset_id\nWHERE w.wo_type = 'Emergency' AND w.close_date IS NULL\nORDER BY w.open_date DESC"]
+        "question": [
+          "How many open emergency work orders do we have, and on what equipment?"
+        ],
+        "sql": [
+          "SELECT w.wo_id, w.asset_id, a.asset_name, a.unit_id, w.open_date, w.failure_code, w.description\n",
+          "FROM alyall.lowcountry_pdm.pdm_fact_work_order w\n",
+          "JOIN alyall.lowcountry_pdm.pdm_dim_asset a ON w.asset_id = a.asset_id\n",
+          "WHERE w.wo_type = 'Emergency' AND w.close_date IS NULL\n",
+          "ORDER BY w.open_date DESC"
+        ]
       },
       {
         "id": "20000000000000000000000000000006",
-        "question": ["What is the reactive maintenance percentage by station this year?"],
-        "sql": ["SELECT `Station`, ROUND(MEASURE(`Reactive Pct`),1) AS reactive_pct,\n       MEASURE(`Work Orders`) AS work_orders\nFROM alyall.`lowcountry_pdm`.pdm_mv_fleet_reliability\nWHERE `Year` = 2026\nGROUP BY `Station`\nORDER BY reactive_pct DESC"]
+        "question": [
+          "What is the reactive maintenance percentage by station over the last 12 months?"
+        ],
+        "sql": [
+          "SELECT `Station`, ROUND(MEASURE(`Reactive Pct`), 1) AS reactive_pct, MEASURE(`Work Orders`) AS work_orders\n",
+          "FROM alyall.lowcountry_pdm.pdm_mv_fleet_reliability\n",
+          "WHERE `Month` >= add_months(trunc(current_date(), 'MM'), -12)\n",
+          "GROUP BY `Station`\n",
+          "ORDER BY reactive_pct DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000007",
+        "question": [
+          "When is the next planned outage on Marsh Creek Unit 4?"
+        ],
+        "sql": [
+          "SELECT schedule_id, unit_id, start_date, end_date, outage_type, scope\n",
+          "FROM alyall.lowcountry_pdm.pdm_fact_maint_schedule\n",
+          "WHERE unit_id = 'MARSH-U4' AND start_date >= current_date()\n",
+          "ORDER BY start_date\n",
+          "LIMIT 1"
+        ]
       }
     ],
     "text_instructions": [
       {
         "id": "30000000000000000000000000000001",
         "content": [
-          "You are a predictive maintenance analyst for Lowcountry Power & Light's generation fleet (stations: Cross and Harbor Point coal, Piney Ridge and Oakdale gas, Cypress Bend and Heron Lake hydro).\n",
-          "ASSET HEALTH questions (which assets are at risk, why, health/risk scores, bearing temperature, vibration, time to failure): use pdm_gold_asset_health, one row per asset. risk_score is 0-100 (higher is worse); health_score is the inverse. status is derived from risk: 'Needs attention' >= 70, 'Warning' >= 45, 'Monitor' >= 25, else 'Healthy'. For 'why is X at risk', report bearing_temp_roc_per_day (degF per day), bearing_temp_latest, vibration_latest, motor_current_std_recent, open_emergency, and corrective_90d.\n",
+          "You are a predictive maintenance analyst for Lowcountry Power & Light's generation fleet (stations: Marsh Creek, Harbor Point, and Cypress Bend coal; Piney Ridge and Oakdale gas; Heron Lake hydro).\n",
+          "ASSET HEALTH questions (which assets are at risk, why, health/risk scores, bearing temperature, vibration, failure probability, time to failure): use pdm_gold_asset_health, one row per asset. risk_score is 0-100 (higher is worse); health_score is the inverse. status is derived from risk: 'Needs attention' >= 70, 'Warning' >= 45, 'Monitor' >= 25, else 'Healthy'. For 'why is X at risk', report bearing_temp_roc_per_day (degF per day), bearing_temp_latest, vibration_latest, motor_current_std_recent, open_emergency, and corrective_90d.\n",
+          "ML predictions live on pdm_gold_asset_health and are only populated for instrumented assets (has_sensor = true): failure_prob_30d is the model probability of failure within 30 days (0-1, show as a percent), anomaly_score is 0-1 (1 = most unusual sensor signature), predicted_ttf_days is days until the bearing reaches its alarm threshold at the current trend. Assets without sensors have NULL predictions; say so rather than treating NULL as zero.\n",
           "The hero asset for most risk questions is Marsh Creek Unit 4 'ID Fan East', asset_id MRS4-IDFANE. 'ID fan' means induced draft fan.\n",
-          "RELIABILITY KPI questions (WEFOR, net capacity factor, availability, reactive percent, trips, forced/planned outage hours, MW lost, repair cost): use the metric view pdm_mv_fleet_reliability and wrap every measure in MEASURE(), e.g. MEASURE(`WEFOR Pct`). Dimensions are `Station`, `Unit`, `Month`, `Year`. Always GROUP BY the dimensions you select. WEFOR is the weighted equivalent forced outage rate (percent of time forced out). NCF is net capacity factor. Reactive percent is corrective plus emergency work orders as a share of all work orders.\n",
-          "WORK ORDER questions: use pdm_fact_work_order (wo_type is PM, Corrective, or Emergency; an open order has close_date IS NULL). Join pdm_dim_asset on asset_id for asset names, pdm_dim_unit for the unit, pdm_dim_station for the station. OUTAGE and trip questions: use pdm_fact_outage (forced = true is an unplanned outage/trip).\n",
-          "The schema name lowcountry_pdm contains a hyphen, so always wrap it in backticks in SQL: alyall.`lowcountry_pdm`.table_name.\n",
+          "RELIABILITY KPI questions (WEFOR, net capacity factor, availability, reactive percent, trips, forced/planned outage hours, MW lost, repair cost): use the metric view pdm_mv_fleet_reliability and wrap every measure in MEASURE(), e.g. MEASURE(`WEFOR Pct`). Dimensions are `Station`, `Unit`, `Month`, `Year`. Always GROUP BY the dimensions you select. WEFOR is the weighted equivalent forced outage rate (percent of time forced out). NCF is net capacity factor. Reactive percent is corrective plus emergency work orders as a share of all work orders. 'This year' means the current calendar year: `Year` = year(current_date()).\n",
+          "WORK ORDER questions: use pdm_fact_work_order (wo_type is PM, Corrective, or Emergency; an open order has close_date IS NULL). Join pdm_dim_asset on asset_id for asset names, pdm_dim_unit for the unit, pdm_dim_station for the station. OUTAGE and trip questions: use pdm_fact_outage (forced = true is an unplanned outage/trip). PLANNED outage windows: pdm_fact_maint_schedule.\n",
           "When a question is about current condition or 'right now', use pdm_gold_asset_health. When it is about history or trends over time, use the fact tables or the metric view grouped by Month."
         ]
       }

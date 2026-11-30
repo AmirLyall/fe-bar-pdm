@@ -4,10 +4,10 @@
 Parses CLI JSON with strict=False because Genie's generated SQL contains literal
 newlines that are not valid strict JSON.
 """
-import subprocess, json, sys, time
+import subprocess, json, os, sys, time
 
 PROFILE = "sled-workspace"
-SPACE = "01f1c6713f3f1947991871d7d4eab98e"
+SPACE = open(os.path.join(os.path.dirname(__file__), "space_id.txt")).read().strip()
 
 
 def cli(*args):

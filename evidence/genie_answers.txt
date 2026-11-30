@@ -1,0 +1,85 @@
+Q: Which assets are at the highest risk of failure right now?
+  status=COMPLETED
+  SQL: WITH ranked_assets AS (
+  SELECT
+    `asset_id`,
+    `asset_name`,
+    `station_id`,
+    `risk_score`,
+    `health_score`,
+    `status`,
+    `failure_prob_30d`,
+    `predicted_ttf_days`,
+    RANK() OVER (ORDER BY `risk_score` DESC) AS `risk_rank`
+  FROM `alyall`.`lowcountry_pdm`.`pdm_gold_asset_health`
+  WHERE `risk_score` IS NOT NULL
+)
+SELECT
+  `asset_id`,
+  `asset_name`,
+  `station_id`,
+  `risk_score`,
+  `health_score`,
+  `status`,
+  `failure_prob_30d`,
+  `predicted_ttf_days`
+FROM ranked_assets
+WHERE `risk_rank` <= 10
+ORDER BY `risk_score` DESC, `asset_id` ASC
+  COLS: ['asset_id', 'asset_name', 'station_id', 'risk_score', 'health_score', 'status', 'failure_prob_30d', 'predicted_ttf_days']
+    ['MRS4-IDFANE', 'ID Fan East', 'MARSH', '79.0', '41.0', 'Needs attention', '0.8652', '21.6']
+    ['OAK1-CTG', 'Combustion Turbine-Generator', 'OAKDALE', '53.0', '60.0', 'Warning', '0.0171', '862.0']
+    ['MRS2-TG', 'Turbine-Generator', 'MARSH', '23.0', '83.0', 'Healthy', '', '']
+    ['CYP3-TG', 'Turbine-Generator', 'CYPRESS', '22.0', '84.0', 'Healthy', '0.0102', '860.0']
+    ['HRN1-HTG', 'Hydro Turbine-Generator', 'HERON', '21.0', '84.0', 'Healthy', '0.0102', '860.0']
+    ['MRS1-CWPB', 'Circulating Water Pump B', 'MARSH', '20.0', '85.0', 'Healthy', '', '']
+  TEXT: The asset at the **highest risk right now** is **ID Fan East** at **Marsh Creek** (**asset_id MRS4-IDFANE**) with a **risk score of 79**, **Needs attention** status, a **30-day failure probability of 86.5%**, and **21.6 days** predicted time to threshold. The next highest is **Combustion Turbine-Generator** at **Oakdale** (**OAK1-CTG**) with a **risk score of 53** and **Warning** status; across the 12 assets returned, only these **2 assets** are above a risk score of 45, while the remaining assets are **Healthy** with risk scores from **18 to 23**.
+---
+Q: Why is the Marsh Creek Unit 4 ID fan at risk, and how long until it fails?
+  status=COMPLETED
+  SQL: SELECT `asset_id`, `asset_name`, `bearing_temp_latest`, `bearing_temp_roc_per_day`, `vibration_latest`, `motor_current_std_recent`, `open_emergency`, `corrective_90d`, `risk_score`, `health_score`, `status`, `failure_prob_30d`, `anomaly_score`, `predicted_ttf_days`, `has_sensor`, `updated_at`
+FROM `alyall`.`lowcountry_pdm`.`pdm_gold_asset_health`
+WHERE `asset_id` = 'MRS4-IDFANE'
+  COLS: ['asset_id', 'asset_name', 'bearing_temp_latest', 'bearing_temp_roc_per_day', 'vibration_latest', 'motor_current_std_recent', 'open_emergency', 'corrective_90d', 'risk_score', 'health_score', 'status', 'failure_prob_30d', 'anomaly_score', 'predicted_ttf_days', 'has_sensor', 'updated_at']
+    ['MRS4-IDFANE', 'ID Fan East', '167.6', '0.804', '0.278', '4.2', '1', '3', '79.0', '41.0', 'Needs attention', '0.8652', '0.926', '21.6', 'true', '2026-11-30T15:34:57.738Z']
+  TEXT: Marsh Creek Unit 4 **ID Fan East** (asset ID **MRS4-IDFANE**) is at risk because the current condition shows **status = Needs attention**, **risk score = 79.0**, **bearing temperature = 167.6°F** rising at **0.804°F/day**, **vibration = 0.278**, **motor current variation = 4.2**, **1 open emergency** order, and **3 corrective** work orders in the last 90 days. For timing, asset ID **MRS4-IDFANE** has sensors and shows **predicted time to failure = 21.6 days** and **30-day failure probability = 86.52%**. The sensor pattern also looks highly unusual for asset ID **MRS4-IDFANE**, with **anomaly score = 0.926**.
+---
+Q: Show WEFOR and availability by station this year
+  status=COMPLETED
+  SQL: SELECT
+  `Station`,
+  MEASURE(`WEFOR Pct`) AS `wefor_pct`,
+  MEASURE(`Availability Pct`) AS `availability_pct`
+FROM `alyall`.`lowcountry_pdm`.`pdm_mv_fleet_reliability`
+WHERE `Year` = year(current_date())
+  AND `Station` IS NOT NULL
+GROUP BY ALL
+ORDER BY `Station` ASC
+  COLS: ['Station', 'wefor_pct', 'availability_pct']
+    ['CYPRESS', '0.276521', '99.723500']
+    ['HARBOR', '0.343742', '99.656300']
+    ['HERON', '0.894765', '99.105200']
+    ['MARSH', '0.240628', '99.759400']
+    ['OAKDALE', '0.000000', '100.000000']
+    ['PINEY', '0.392420', '99.607600']
+  TEXT: This year, **Oakdale** has the **best** performance with **100.0000% availability** and **0.0000% WEFOR**, while **Heron** has the **lowest availability** at **99.1052%** and the **highest WEFOR** at **0.8948%**. Examples include:
+- **CYPRESS** — **99.7235% availability**, **0.2765% WEFOR**
+- **HARBOR** — **99.6563% availability**, **0.3437% WEFOR**
+- **HERON** — **99.1052% availability**, **0.8948% WEFOR**
+- **MARSH** — **99.7594% availability**, **0.2406% WEFOR**
+- **OAKDALE** — **100.0000% availability**, **0.0000% WEFOR**
+
+Across the 6 stations shown, higher availability aligns with lower WEFOR, with all stations at or above **99.1% availability** this year.
+---
+Q: When is the next planned outage on Marsh Creek Unit 4?
+  status=COMPLETED
+  SQL: SELECT `schedule_id`, `unit_id`, `start_date`, `end_date`, `outage_type`, `scope`
+FROM `alyall`.`lowcountry_pdm`.`pdm_fact_maint_schedule`
+WHERE `unit_id` ILIKE '%MARSH-U4%'
+  AND `start_date` >= current_date()
+ORDER BY `start_date` ASC
+LIMIT 1
+  COLS: ['schedule_id', 'unit_id', 'start_date', 'end_date', 'outage_type', 'scope']
+    ['SCH-MRS4-NEXT', 'MARSH-U4', '2026-12-22', '2027-01-05', 'Major', 'Major overhaul including ID fan bearing replacement']
+  TEXT: The next planned outage for **Marsh Creek Unit 4** is **schedule ID SCH-MRS4-NEXT**, starting **2026-12-22** and ending **2027-01-05**. The outage is a **Major** outage with scope **"Major overhaul including ID fan bearing replacement"**, and it is the earliest future outage shown for unit ID **MARSH-U4**.
+---
