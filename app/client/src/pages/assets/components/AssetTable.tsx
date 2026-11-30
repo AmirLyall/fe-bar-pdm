@@ -94,7 +94,7 @@ export function AssetTable({ assets, loading, sortBy, sortDesc, onSort }: AssetT
               <td className="py-3 text-right">
                 {asset.vibration_latest != null ? asset.vibration_latest.toFixed(2) : 'N/A'}
               </td>
-              <td className="py-3 text-right">{((asset.failure_prob_30d || 0) * 100).toFixed(1)}%</td>
+              <td className="py-3 text-right">{asset.failure_prob_30d != null ? `${(asset.failure_prob_30d * 100).toFixed(1)}%` : 'N/A'}</td>
               <td className="py-3 text-right font-semibold">{asset.risk_score}</td>
               <td className="py-3 text-center">
                 <Badge variant={getStatusVariant(asset.status)} className="gap-1">

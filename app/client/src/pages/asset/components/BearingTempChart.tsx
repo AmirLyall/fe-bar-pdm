@@ -7,12 +7,8 @@
  *      does not show as a gap.
  *   y  linear from yMin (bottom of the plot) to yMax (top). Values outside that range draw outside the plot.
  * Only the most recent 80 samples are drawn.
- *
- * KNOWN ISSUE, left as it was in this cleanup: the band rectangles are built from the wrong edge.
- * The alarm band runs from the alarm line down to yMin, so it shades below 185°F, not above it.
- * The warning band's height is yScale(alarm) minus yScale(warning). That is negative, because the
- * alarm line sits higher on screen, so the browser does not draw the band at all.
- * The fix is to fill from each threshold up to yMax.
+ * Bands: red shades the alarm zone (alarm threshold up to yMax), yellow the warning zone
+ * (warning threshold up to the alarm line). On screen "up" is a smaller y.
  */
 import type { TelemetryPoint } from '../types';
 
@@ -89,20 +85,21 @@ export function BearingTempChart({
           );
         })}
 
-        {/* Threshold bands, see the known-issue note above */}
+        {/* Alarm zone: from the top of the plot down to the alarm line */}
+        <rect
+          x={padding.left}
+          y={padding.top}
+          width={width - padding.left - padding.right}
+          height={yScale(alarmThreshold)}
+          fill="#fca5a5"
+          opacity="0.15"
+        />
+        {/* Warning zone: from the alarm line down to the warning line */}
         <rect
           x={padding.left}
           y={padding.top + yScale(alarmThreshold)}
           width={width - padding.left - padding.right}
-          height={yScale(yMin) - yScale(alarmThreshold)}
-          fill="#fca5a5"
-          opacity="0.15"
-        />
-        <rect
-          x={padding.left}
-          y={padding.top + yScale(warningThreshold)}
-          width={width - padding.left - padding.right}
-          height={yScale(alarmThreshold) - yScale(warningThreshold)}
+          height={yScale(warningThreshold) - yScale(alarmThreshold)}
           fill="#fde047"
           opacity="0.15"
         />

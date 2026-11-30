@@ -2,10 +2,9 @@
  * ML model predictions for one asset: 30-day failure probability, predicted time to failure,
  * and anomaly score. The values come from the failure and anomaly models in the gold table.
  *
- * Missing values: unsensored assets have NULL predictions in Lakebase. For time to failure and
- * anomaly score, `?.` turns null into undefined and `|| 'N/A'` shows "N/A". Failure probability
- * uses `|| 0`, so an unsensored asset shows 0.0% there, not N/A.
- * The `|| 'N/A'` fallbacks also catch a real 0, which shows as N/A on those two fields.
+ * Missing values: assets without sensors have NULL predictions in Lakebase (the models only
+ * score instrumented assets). Those show as "N/A" rather than 0, which would falsely read as
+ * "no risk".
  */
 import { Card, CardContent, CardHeader, CardTitle } from '@databricks/appkit-ui/react';
 import { Zap } from 'lucide-react';
@@ -29,7 +28,7 @@ export function MlPredictionsCard({ asset }: MlPredictionsCardProps) {
         <div>
           <div className="text-xs text-muted-foreground font-medium">Failure Probability (30d)</div>
           <div className="text-3xl font-bold mt-2" style={{ color: 'var(--status-hi)' }}>
-            {((asset.failure_prob_30d || 0) * 100).toFixed(1)}%
+            {asset.failure_prob_30d != null ? `${(asset.failure_prob_30d * 100).toFixed(1)}%` : 'N/A'}
           </div>
         </div>
         <div>

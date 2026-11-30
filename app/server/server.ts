@@ -3,7 +3,7 @@
  * registers the app's API routes. Resource IDs come from app.yaml, not code.
  */
 import { createApp, lakebase, genie, serving, server } from '@databricks/appkit';
-import { setupPdmRoutes } from './routes/pdm-routes';
+import { setupPdmRoutes } from './routes';
 
 const genieSpaceId = process.env.DATABRICKS_GENIE_SPACE_ID;
 if (!genieSpaceId) throw new Error('DATABRICKS_GENIE_SPACE_ID is not set');

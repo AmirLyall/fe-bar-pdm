@@ -1,3 +1,7 @@
+/*
+ * Global styles: AppKit base styles, then the Lowcountry Power & Light theme tokens (colours
+ * for the chrome, status bands, and chart series). Components reference these via var(--...).
+ */
 @import "@databricks/appkit-ui/styles.css";
 
 /* Lowcountry Power & Light theme.

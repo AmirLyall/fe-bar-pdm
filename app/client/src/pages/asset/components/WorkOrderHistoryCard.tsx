@@ -38,8 +38,8 @@ export function WorkOrderHistoryCard({ workOrders }: WorkOrderHistoryCardProps) 
                 <div className="text-xs text-muted-foreground mt-2 flex flex-wrap gap-4">
                   <div>Open: {new Date(wo.open_date).toLocaleDateString()}</div>
                   {wo.close_date && <div>Closed: {new Date(wo.close_date).toLocaleDateString()}</div>}
-                  {wo.labor_hours && <div>Labor: {wo.labor_hours}h</div>}
-                  {wo.cost && <div>Cost: ${wo.cost.toLocaleString()}</div>}
+                  {wo.labor_hours != null && <div>Labor: {wo.labor_hours}h</div>}
+                  {wo.cost != null && <div>Cost: ${wo.cost.toLocaleString()}</div>}
                 </div>
               </div>
             ))}
