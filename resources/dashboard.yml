@@ -1,0 +1,6 @@
+resources:
+  dashboards:
+    pdm_dashboard:
+      display_name: Lowcountry Fleet Predictive Maintenance
+      file_path: ../dashboards/pdm_dashboard.lvdash.json
+      warehouse_id: ${var.warehouse_id}

@@ -1,7 +1,8 @@
-import {
-  ResourceStatusIndicator,
-  ResourceStatusProvider,
-} from '@databricks/appkit-ui/react';
+/**
+ * Entry point. Mounts the app under StrictMode and the ErrorBoundary, and adds the
+ * resource-status indicator that reports SQL warehouse cold starts across every page.
+ */
+import { ResourceStatusIndicator, ResourceStatusProvider } from '@databricks/appkit-ui/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';

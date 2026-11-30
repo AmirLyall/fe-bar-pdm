@@ -64,9 +64,10 @@ export default tseslint.config(
     },
   },
 
-  // Disable type-checking for JS config files and standalone config files
+  // Disable type-checking for JS config files, standalone config files, and Playwright specs.
+  // Specs sit outside every tsconfig and @playwright/test is not a dependency, so there is no project to type against.
   {
-    files: ['**/*.js', '*.config.ts', '**/*.config.ts'],
+    files: ['**/*.js', '*.config.ts', '**/*.config.ts', 'tests/**/*.ts'],
     ...tseslint.configs.disableTypeChecked,
   },
 

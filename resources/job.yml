@@ -4,7 +4,8 @@ resources:
       name: lowcountry-pdm-refresh
       description: >
         Land raw exports, run the Lakeflow pipeline, score assets with the @prod models,
-        then refresh the pipeline again so gold picks up the new scores.
+        refresh the pipeline again so gold picks up the new scores, then push gold to
+        Lakebase for the app and refresh the metric view.
       tasks:
         - task_key: generate_raw
           notebook_task:
@@ -23,6 +24,10 @@ resources:
           depends_on: [{task_key: score}]
           pipeline_task:
             pipeline_id: ${resources.pipelines.pdm_pipeline.id}
+        - task_key: lakebase_sync
+          depends_on: [{task_key: publish}]
+          notebook_task:
+            notebook_path: ../src/setup/sync_lakebase.py
         - task_key: metric_view
           depends_on: [{task_key: publish}]
           sql_task:

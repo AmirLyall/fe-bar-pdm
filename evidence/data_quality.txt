@@ -1,0 +1,14 @@
+> SELECT f.flow, e.name AS expectation, sum(e.passed_records) passed, sum(e.failed_records) failed FROM (SELECT details:flow_progress:data_quality:expectations AS ex, origin.flow_name AS flow FROM event_log('43e5b352-097c-406f-ad8c-2eabf2cccae6') WHERE event_type='flow_progress' AND details:flow_progress:data_quality IS NOT NULL) f LATERAL VIEW explode(from_json(f.ex, 'array<struct<name:string,dataset:string,passed_records:bigint,failed_records:bigint>>')) x AS e GROUP BY ALL ORDER BY 1,2
+flow | expectation | passed | failed
+alyall.lowcountry_pdm.assets_cdc | valid_criticality | 504 | 0
+alyall.lowcountry_pdm.outages_cdc | ends_after_start | 390 | 0
+alyall.lowcountry_pdm.pdm_silver_sensor_readings | good_quality | 69896 | 699
+alyall.lowcountry_pdm.pdm_silver_sensor_readings | known_asset | 70595 | 0
+alyall.lowcountry_pdm.pdm_silver_sensor_readings | plausible_value | 70595 | 0
+alyall.lowcountry_pdm.sensors_cdc | warn_below_alarm | 105 | 0
+alyall.lowcountry_pdm.stations_cdc | valid_fuel | 18 | 0
+alyall.lowcountry_pdm.units_cdc | positive_capacity | 48 | 0
+alyall.lowcountry_pdm.work_orders_cdc | closed_after_open | 9327 | 0
+alyall.lowcountry_pdm.work_orders_cdc | non_negative_cost | 9327 | 0
+alyall.lowcountry_pdm.work_orders_cdc | valid_wo_type | 9327 | 0
+

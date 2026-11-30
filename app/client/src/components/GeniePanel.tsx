@@ -1,3 +1,10 @@
+/**
+ * Floating Genie assistant: a chat button bottom-right on every page that opens a question panel.
+ * Answers show as text, with an optional result table and the generated SQL behind them.
+ *
+ * API route: POST /api/pdm/genie-ask. The server calls Genie as the app's service principal
+ * (no on-behalf-of token), so answers reflect the grants on that principal, not the signed-in user.
+ */
 import { useState } from 'react';
 import { X, MessageCircle, ChevronDown } from 'lucide-react';
 
@@ -11,23 +18,28 @@ interface Message {
 }
 
 // Minimal markdown: render **bold** and - bullets (Genie answers use these).
+// Keys below are indexes because the list is rebuilt from the same text each render and never reordered.
 function renderRich(text: string) {
-  return text.split('\n').filter((l) => l.trim().length > 0).map((line, li) => {
-    const bullet = /^\s*[-•]\s+/.test(line);
-    const clean = line.replace(/^\s*[-•]\s+/, '');
-    const nodes = clean.split('**').map((p, i) =>
-      i % 2 === 1 ? <strong key={i}>{p}</strong> : <span key={i}>{p}</span>,
-    );
-    return (
-      <p key={li} className={bullet ? 'pl-4 -indent-4' : ''}>
-        {bullet ? '• ' : ''}
-        {nodes}
-      </p>
-    );
-  });
+  return text
+    .split('\n')
+    .filter((l) => l.trim().length > 0)
+    .map((line, li) => {
+      const bullet = /^\s*[-•]\s+/.test(line);
+      const clean = line.replace(/^\s*[-•]\s+/, '');
+      const nodes = clean.split('**').map((p, i) =>
+        // eslint-disable-next-line react/no-array-index-key
+        i % 2 === 1 ? <strong key={i}>{p}</strong> : <span key={i}>{p}</span>
+      );
+      return (
+        // eslint-disable-next-line react/no-array-index-key
+        <p key={li} className={bullet ? 'pl-4 -indent-4' : ''}>
+          {bullet ? '• ' : ''}
+          {nodes}
+        </p>
+      );
+    });
 }
 
-// Custom chat interface using the server-side service-principal Genie route (no OBO).
 export function GeniePanel() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -49,20 +61,26 @@ export function GeniePanel() {
       });
       if (!response.ok) throw new Error('Failed to get response');
       const data = (await response.json()) as { text?: string; sql?: string; columns?: string[]; rows?: unknown[][] };
-      setMessages((m) => [...m, {
-        id: `assistant-${Date.now()}`,
-        role: 'assistant',
-        content: data.text || 'No response from Genie.',
-        sql: data.sql,
-        columns: data.columns,
-        rows: data.rows,
-      }]);
+      setMessages((m) => [
+        ...m,
+        {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: data.text || 'No response from Genie.',
+          sql: data.sql,
+          columns: data.columns,
+          rows: data.rows,
+        },
+      ]);
     } catch (err) {
-      setMessages((m) => [...m, {
-        id: `error-${Date.now()}`,
-        role: 'assistant',
-        content: `Error: ${err instanceof Error ? err.message : 'Unknown error'}`,
-      }]);
+      setMessages((m) => [
+        ...m,
+        {
+          id: `error-${Date.now()}`,
+          role: 'assistant',
+          content: `Error: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        },
+      ]);
     } finally {
       setLoading(false);
     }
@@ -83,7 +101,10 @@ export function GeniePanel() {
 
   return (
     <div className="fixed bottom-6 right-6 w-[460px] h-[640px] max-h-[85vh] z-50 flex flex-col shadow-xl rounded-lg overflow-hidden bg-white border border-border">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0" style={{ background: 'var(--primary)' }}>
+      <div
+        className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0"
+        style={{ background: 'var(--primary)' }}
+      >
         <div className="font-semibold text-sm text-white">Genie PdM Assistant</div>
         <button onClick={() => setIsOpen(false)} className="p-1 text-white/80 hover:text-white" title="Close">
           <X className="w-4 h-4" />
@@ -94,7 +115,9 @@ export function GeniePanel() {
         {messages.length === 0 ? (
           <div className="text-center text-muted-foreground text-sm py-8">
             <p>Ask Genie about the generation fleet.</p>
-            <p className="text-xs mt-2">e.g. "Which assets are highest risk?" · "Forced outage rate by station"</p>
+            <p className="text-xs mt-2">
+              e.g. &quot;Which assets are highest risk?&quot; · &quot;Forced outage rate by station&quot;
+            </p>
           </div>
         ) : (
           messages.map((msg) => (
@@ -110,15 +133,23 @@ export function GeniePanel() {
                       <thead>
                         <tr className="bg-muted">
                           {msg.columns.map((c) => (
-                            <th key={c} className="px-2 py-1 text-left font-semibold whitespace-nowrap">{c}</th>
+                            <th key={c} className="px-2 py-1 text-left font-semibold whitespace-nowrap">
+                              {c}
+                            </th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {msg.rows.map((r, i) => (
+                          // Result rows are never reordered, so index keys are stable.
+                          // eslint-disable-next-line react/no-array-index-key
                           <tr key={i} className="border-t border-border">
-                            {(r as unknown[]).map((v, j) => (
-                              <td key={j} className="px-2 py-1 whitespace-nowrap">{v === null || v === undefined ? '—' : String(v)}</td>
+                            {r.map((v, j) => (
+                              // Result cells are SQL scalars, so String() gives their value rather than [object Object].
+                              // eslint-disable-next-line react/no-array-index-key
+                              <td key={j} className="px-2 py-1 whitespace-nowrap">
+                                {v === null || v === undefined ? '—' : String(v as string | number | boolean)}
+                              </td>
                             ))}
                           </tr>
                         ))}
@@ -133,7 +164,10 @@ export function GeniePanel() {
                       onClick={() => setExpandedSql(expandedSql === msg.sql ? null : msg.sql || null)}
                       className="text-xs flex items-center gap-1 text-muted-foreground hover:text-foreground"
                     >
-                      <ChevronDown className="w-3 h-3" style={{ transform: expandedSql === msg.sql ? 'rotate(180deg)' : undefined }} />
+                      <ChevronDown
+                        className="w-3 h-3"
+                        style={{ transform: expandedSql === msg.sql ? 'rotate(180deg)' : undefined }}
+                      />
                       View generated SQL
                     </button>
                     {expandedSql === msg.sql && (
@@ -161,7 +195,7 @@ export function GeniePanel() {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
-              handleSend();
+              void handleSend();
             }
           }}
           placeholder="Ask about the fleet..."
@@ -170,7 +204,7 @@ export function GeniePanel() {
           rows={2}
         />
         <button
-          onClick={handleSend}
+          onClick={() => void handleSend()}
           disabled={loading || !input.trim()}
           className="w-full px-3 py-2 text-sm font-medium rounded-md text-white transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
           style={{ background: 'var(--primary)' }}

@@ -1,0 +1,8 @@
+Job: lowcountry-pdm-refresh  run_id=274479858492101  result=SUCCESS  started=2026-11-30 16:01:23 UTC
+task_key | depends_on | result | duration_s
+generate_raw | - | SUCCESS | 63
+pipeline | generate_raw | SUCCESS | 116
+score | pipeline | SUCCESS | 87
+publish | score | SUCCESS | 96
+lakebase_sync | publish | SUCCESS | 67
+metric_view | publish | SUCCESS | 4

@@ -76,8 +76,6 @@ test('AI recommendation section displays', async ({ page }) => {
 test('Genie button is visible', async ({ page }) => {
   await page.goto('http://localhost:5173/');
 
-  // Check for Genie button
-  const genieButton = page.getByRole('button').filter({ has: page.locator('svg') });
-  // The Genie button should be in the bottom right
+  // Placeholder: the Genie button is a fixed-position button in the bottom right. No assertion yet.
   await page.waitForTimeout(1000);
 });

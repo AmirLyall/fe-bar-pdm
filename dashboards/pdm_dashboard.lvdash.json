@@ -1,0 +1,635 @@
+{
+  "datasets": [
+    {
+      "name": "ds_assets",
+      "displayName": "Assets",
+      "queryLines": [
+        "SELECT   asset_id, unit_id, station_id, asset_name, asset_class,   bearing_temp_latest, bearing_temp_roc_per_day, vibration_latest, motor_current_std_recent,   oil_temp_latest, risk_score, health_score, status, open_emergency, corrective_90d,   failure_prob_30d, predicted_ttf_days, has_sensor,   CASE     WHEN open_emergency > 0 THEN 'Open emergency work order'     WHEN bearing_temp_roc_per_day >= 0.5 THEN concat('Bearing temp rising ', round(bearing_temp_roc_per_day,2), ' F/day')     WHEN vibration_latest >= 0.30 THEN concat('High vibration ', round(vibration_latest,2), ' in/s')     WHEN failure_prob_30d >= 0.30 THEN concat(cast(round(failure_prob_30d*100,0) as int), '% 30-day failure risk')     WHEN risk_score >= 45 THEN 'Elevated risk score'     ELSE 'Nominal'   END AS primary_issue FROM alyall.lowcountry_pdm.pdm_gold_asset_health ORDER BY risk_score DESC "
+      ]
+    },
+    {
+      "name": "ds_station",
+      "displayName": "Station Rollup",
+      "queryLines": [
+        "SELECT   station_id,   MAX(risk_score) AS worst_risk,   max_by(status, risk_score) AS worst_status,   SUM(CASE WHEN status = 'Needs attention' THEN 1 ELSE 0 END) AS critical_assets,   COUNT(*) AS asset_count FROM alyall.lowcountry_pdm.pdm_gold_asset_health GROUP BY station_id ORDER BY worst_risk DESC "
+      ]
+    },
+    {
+      "name": "ds_fleet_metrics",
+      "displayName": "Fleet Reliability",
+      "queryLines": [
+        "SELECT   `Station` AS station_id,   ROUND(MEASURE(`Availability Pct`), 2) AS availability_pct,   ROUND(MEASURE(`Net Capacity Factor Pct`), 1) AS ncf_pct,   ROUND(MEASURE(`WEFOR Pct`), 2) AS wefor_pct FROM alyall.lowcountry_pdm.pdm_mv_fleet_reliability WHERE `Year` = year(current_date()) GROUP BY `Station` "
+      ]
+    },
+    {
+      "name": "ds_hero_trend",
+      "displayName": "Hero Asset Trend",
+      "queryLines": [
+        "SELECT asset_id, window_start, bearing_temp_avg FROM alyall.lowcountry_pdm.pdm_silver_sensor_features WHERE asset_id = 'MRS4-IDFANE' ORDER BY window_start "
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "main",
+      "displayName": "Fleet Predictive Maintenance",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Lowcountry Power & Light \u00b7 Fleet Predictive Maintenance"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "subtitle",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Asset health, reliability, and risk across the generation fleet. Filter by station to drill in; review the worklist to see which asset needs attention and why."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_station",
+            "queries": [
+              {
+                "name": "qf_assets",
+                "query": {
+                  "datasetName": "ds_assets",
+                  "fields": [
+                    {
+                      "name": "station_id",
+                      "expression": "`station_id`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              },
+              {
+                "name": "qf_station",
+                "query": {
+                  "datasetName": "ds_station",
+                  "fields": [
+                    {
+                      "name": "station_id",
+                      "expression": "`station_id`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              },
+              {
+                "name": "qf_metrics",
+                "query": {
+                  "datasetName": "ds_fleet_metrics",
+                  "fields": [
+                    {
+                      "name": "station_id",
+                      "expression": "`station_id`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "station_id",
+                    "displayName": "Station",
+                    "queryName": "qf_assets"
+                  },
+                  {
+                    "fieldName": "station_id",
+                    "displayName": "Station",
+                    "queryName": "qf_station"
+                  },
+                  {
+                    "fieldName": "station_id",
+                    "displayName": "Station",
+                    "queryName": "qf_metrics"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Filter by Station"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_needs_attention",
+            "queries": [
+              {
+                "name": "q",
+                "query": {
+                  "datasetName": "ds_assets",
+                  "fields": [
+                    {
+                      "name": "count_na",
+                      "expression": "COUNT(CASE WHEN `status` = 'Needs attention' THEN 1 END)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count_na",
+                  "displayName": "Assets Needing Attention",
+                  "numberFormat": "number"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Assets Needing Attention"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_open_emergency",
+            "queries": [
+              {
+                "name": "q",
+                "query": {
+                  "datasetName": "ds_assets",
+                  "fields": [
+                    {
+                      "name": "sum_oe",
+                      "expression": "SUM(`open_emergency`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum_oe",
+                  "displayName": "Open Emergency Work Orders",
+                  "numberFormat": "number"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Open Emergency Work Orders"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_availability",
+            "queries": [
+              {
+                "name": "q",
+                "query": {
+                  "datasetName": "ds_fleet_metrics",
+                  "fields": [
+                    {
+                      "name": "avg_avail",
+                      "expression": "AVG(`availability_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_avail",
+                  "displayName": "Fleet Availability %",
+                  "numberFormat": "number-decimal:1"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fleet Availability %"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_ncf",
+            "queries": [
+              {
+                "name": "q",
+                "query": {
+                  "datasetName": "ds_fleet_metrics",
+                  "fields": [
+                    {
+                      "name": "avg_ncf",
+                      "expression": "AVG(`ncf_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_ncf",
+                  "displayName": "Net Capacity Factor %",
+                  "numberFormat": "number-decimal:1"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Net Capacity Factor %"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_station_risk",
+            "queries": [
+              {
+                "name": "q",
+                "query": {
+                  "datasetName": "ds_station",
+                  "fields": [
+                    {
+                      "name": "station_id",
+                      "expression": "`station_id`"
+                    },
+                    {
+                      "name": "worst_risk",
+                      "expression": "`worst_risk`"
+                    },
+                    {
+                      "name": "worst_status",
+                      "expression": "`worst_status`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "station_id",
+                  "displayName": "Station",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "worst_risk",
+                  "displayName": "Worst Asset Risk",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "worst_status",
+                  "displayName": "Status",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Needs attention",
+                        "color": "#B4553E"
+                      },
+                      {
+                        "value": "Warning",
+                        "color": "#BF9B4E"
+                      },
+                      {
+                        "value": "Monitor",
+                        "color": "#3E6A85"
+                      },
+                      {
+                        "value": "Healthy",
+                        "color": "#4F9D6B"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Station Risk \u2014 worst asset by station (click a bar to drill in)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_hero_trend",
+            "queries": [
+              {
+                "name": "q",
+                "query": {
+                  "datasetName": "ds_hero_trend",
+                  "fields": [
+                    {
+                      "name": "daily(window_start)",
+                      "expression": "DATE_TRUNC('DAY', `window_start`)"
+                    },
+                    {
+                      "name": "avg(bearing_temp_avg)",
+                      "expression": "AVG(`bearing_temp_avg`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(window_start)",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(bearing_temp_avg)",
+                  "displayName": "Bearing Temp (F)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "hex": "#B4553E"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Highest-risk asset \u2014 ID Fan East (MRS4-IDFANE) bearing temperature trend"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "table_worklist",
+            "queries": [
+              {
+                "name": "q",
+                "query": {
+                  "datasetName": "ds_assets",
+                  "fields": [
+                    {
+                      "name": "asset_name",
+                      "expression": "`asset_name`"
+                    },
+                    {
+                      "name": "station_id",
+                      "expression": "`station_id`"
+                    },
+                    {
+                      "name": "asset_class",
+                      "expression": "`asset_class`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "primary_issue",
+                      "expression": "`primary_issue`"
+                    },
+                    {
+                      "name": "failure_prob_30d",
+                      "expression": "`failure_prob_30d`"
+                    },
+                    {
+                      "name": "predicted_ttf_days",
+                      "expression": "`predicted_ttf_days`"
+                    },
+                    {
+                      "name": "bearing_temp_latest",
+                      "expression": "`bearing_temp_latest`"
+                    },
+                    {
+                      "name": "bearing_temp_roc_per_day",
+                      "expression": "`bearing_temp_roc_per_day`"
+                    },
+                    {
+                      "name": "vibration_latest",
+                      "expression": "`vibration_latest`"
+                    },
+                    {
+                      "name": "risk_score",
+                      "expression": "`risk_score`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "asset_name",
+                    "displayName": "Asset",
+                    "order": 1
+                  },
+                  {
+                    "fieldName": "station_id",
+                    "displayName": "Station",
+                    "order": 2
+                  },
+                  {
+                    "fieldName": "asset_class",
+                    "displayName": "Class",
+                    "order": 3
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Status",
+                    "order": 4
+                  },
+                  {
+                    "fieldName": "primary_issue",
+                    "displayName": "Primary Issue",
+                    "order": 5
+                  },
+                  {
+                    "fieldName": "failure_prob_30d",
+                    "displayName": "Fail 30d",
+                    "order": 6,
+                    "numberFormat": "number-percent:1"
+                  },
+                  {
+                    "fieldName": "predicted_ttf_days",
+                    "displayName": "Days to Failure",
+                    "order": 7,
+                    "numberFormat": "number-decimal:0"
+                  },
+                  {
+                    "fieldName": "bearing_temp_latest",
+                    "displayName": "Bearing Temp (F)",
+                    "order": 8,
+                    "numberFormat": "number-decimal:1"
+                  },
+                  {
+                    "fieldName": "bearing_temp_roc_per_day",
+                    "displayName": "ROC (F/day)",
+                    "order": 9,
+                    "numberFormat": "number-decimal:2"
+                  },
+                  {
+                    "fieldName": "vibration_latest",
+                    "displayName": "Vibration",
+                    "order": 10,
+                    "numberFormat": "number-decimal:3"
+                  },
+                  {
+                    "fieldName": "risk_score",
+                    "displayName": "Risk",
+                    "order": 11,
+                    "numberFormat": "number"
+                  }
+                ],
+                "rowsPerPage": 25
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Asset Worklist \u2014 highest risk first (which asset, and the primary issue)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F4F7F7",
+        "dark": "#0B1D22"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#10292F"
+      },
+      "fontColor": {
+        "light": "#0F2E36",
+        "dark": "#E6EFEF"
+      },
+      "selectionColor": {
+        "light": "#0F4C5C",
+        "dark": "#6FB7AE"
+      },
+      "visualizationColors": [
+        "#0F4C5C",
+        "#2A7F7A",
+        "#5FA8A0",
+        "#B7DCD6",
+        "#3E6A85",
+        "#BF9B4E",
+        "#B4553E"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    },
+    "genieSpace": {
+      "isEnabled": true,
+      "overrideId": "01f1ecd3e2481c4c9fc1b73201b9c5a5",
+      "enablementMode": "ENABLED"
+    }
+  }
+}

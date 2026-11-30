@@ -1,3 +1,8 @@
+/**
+ * Replaces the whole app with the error message and stack when a render throws, instead of a blank page.
+ * It must be a class component: React only exposes render-error catching through
+ * getDerivedStateFromError and componentDidCatch, which function components cannot use.
+ */
 import React, { Component } from 'react';
 import type { ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@databricks/appkit-ui/react';
@@ -26,6 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
+  // Logs the error and component stack to the console. The fallback screen shows the same details.
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error);
     console.error('Error details:', errorInfo);
