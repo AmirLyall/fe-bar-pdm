@@ -1,0 +1,54 @@
+@import "@databricks/appkit-ui/styles.css";
+
+/* ---- Lowcountry Power & Light brand (muted BuGn-anchored palette) + semantic status tokens ----
+   Palette intentionally restrained: a single green family (ColorBrewer BuGn) carries the
+   chrome and charts, with low-saturation warm tones reserved for severity so an operator
+   can still read urgency at a glance. */
+:root {
+  --primary: #0a531c;                /* Lowcountry Power & Light dark green */
+  --primary-foreground: #ffffff;
+  --ring: #0a531c;
+
+  --sc-green: #2ca25f;               /* muted brand green (BuGn) */
+  --sc-lime: #7ca85f;                /* muted lime accent */
+  --sc-navy: #335a73;                /* muted navy */
+  --sc-blue: #4a6b82;                /* data accent (muted slate-navy) */
+  --sc-teal: #66c2a4;               /* secondary data accent (BuGn teal-green) */
+
+  /* Semantic status tokens — desaturated so the UI stays calm; glyphs reinforce meaning */
+  --status-hi: #b4553e;              /* Needs attention (muted clay) */
+  --status-hi-bg: #f2e4df;
+  --status-hi-ink: #7a3523;
+
+  --status-mid: #bf9b4e;             /* Warning (muted ochre) */
+  --status-mid-bg: #f3ecda;
+  --status-mid-ink: #7d6220;
+
+  --status-lo: #5b7f9c;              /* Monitor (muted slate) */
+  --status-lo-bg: #e7edf1;
+  --status-lo-ink: #3b5468;
+
+  --status-ok: #4f9d6b;              /* Healthy (muted green) */
+  --status-ok-bg: #e5f0e9;
+  --status-ok-ink: #2f6243;
+
+  /* Chart series — BuGn sequential family + one warm accent */
+  --chart-1: #006d2c;
+  --chart-2: #2ca25f;
+  --chart-3: #66c2a4;
+  --chart-4: #b2e2e2;
+  --chart-5: #bf9b4e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #7ca85f;
+    --primary-foreground: #05250d;
+    --ring: #7ca85f;
+
+    --status-hi: #d98e76;
+    --status-mid: #d8bd77;
+    --status-lo: #8fb0c6;
+    --status-ok: #7fc497;
+  }
+}

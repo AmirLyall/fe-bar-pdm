@@ -1,0 +1,8 @@
+command: ['npm', 'run', 'start']
+env:
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: postgres
+  - name: DATABRICKS_GENIE_SPACE_ID
+    value: '01f1c6713f3f1947991871d7d4eab98e'
+  - name: DATABRICKS_SERVING_ENDPOINT_NAME
+    value: 'databricks-meta-llama-3-3-70b-instruct'

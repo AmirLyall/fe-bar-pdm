@@ -1,0 +1,11 @@
+.venv/
+**/.env
+__pycache__/
+*.pyc
+node_modules/
+dist/
+client/dist/
+.databricks/
+.gstack/
+.DS_Store
+app/shared/appkit-types/serving.d.ts
