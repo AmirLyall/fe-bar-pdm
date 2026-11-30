@@ -1,0 +1,5 @@
+2026-11-30T15:15:15.785993Z  INFO databricks_zerobus_ingest_sdk::default_token_factory: minted Zerobus token table=alyall.lowcountry_pdm.pdm_raw_sensor_events reason="cold_miss" grant="client_credentials" expires_in_secs=3600 elapsed_ms=975
+2026-11-30T15:15:17.501319Z  INFO databricks_zerobus_ingest_sdk::stream::grpc::connection: Successfully opened stream stream_id=82d03acb-f154-4a0d-be94-6f658d66a00e last_committed_offset=None
+2026-11-30T15:15:17.501526Z  INFO databricks_zerobus_ingest_sdk::stream::grpc::supervisor: Successfully created stream stream_id=82d03acb-f154-4a0d-be94-6f658d66a00e
+2026-11-30T15:15:24.981151Z  INFO databricks_zerobus_ingest_sdk::stream::grpc::close: Closing stream stream_id=82d03acb-f154-4a0d-be94-6f658d66a00e
+OK backfill: 70595 records over 14 days at 10-min cadence

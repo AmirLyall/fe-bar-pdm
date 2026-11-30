@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCADA historian simulator -> Zerobus -> pdm_bronze_sensor.
+"""SCADA historian simulator -> Zerobus -> pdm_raw_sensor_events.
 
 Emits realistic telemetry for the 7 live-monitored assets. The hero asset
 (MRS4-IDFANE, Marsh Creek Unit 4 ID Fan East) carries an engineered decline:
@@ -42,12 +42,12 @@ ABBR = {"bearing_temp": "BRGTEMP", "vibration": "VIB", "motor_current": "MOTAMP"
 # asset_id -> (kind, capacity_mw, source, flag)
 ASSETS = {
     "MRS4-IDFANE": ("motor", 610, "Plant Historian", "hero"),
-    "CRS4-BFPA":    ("motor", 610, "Plant Historian", "mild"),
-    "WIN2-IDFANE":  ("motor", 295, "Plant Historian", None),
-    "RAI2-CTG":     ("turbine", 310, "Plant Historian", None),
-    "JEF3-TG":      ("turbine", 175, "Plant Historian", None),
-    "STS1-HTG":     ("turbine", 84, "Plant Historian", None),
-    "CHE1-CTG":     ("turbine", 95, "Plant Historian", "vibration"),
+    "MRS4-BFPA":    ("motor", 610, "Plant Historian", "mild"),
+    "HBR2-IDFANE":  ("motor", 295, "Plant Historian", None),
+    "PNY2-CTG":     ("turbine", 310, "Plant Historian", None),
+    "CYP3-TG":      ("turbine", 175, "Plant Historian", None),
+    "HRN1-HTG":     ("turbine", 84, "Plant Historian", None),
+    "OAK1-CTG":     ("turbine", 95, "Plant Historian", "vibration"),
 }
 MEASURES = {
     "motor":   ["bearing_temp", "vibration", "motor_current", "oil_temp", "load"],
@@ -69,7 +69,7 @@ def value_for(asset_id, measure, t, now, ld):
     if measure == "load":
         return round(ld, 1)
     if measure == "speed":
-        base = 128 if asset_id == "STS1-HTG" else 3600
+        base = 128 if asset_id == "HRN1-HTG" else 3600
         return round(base + random.gauss(0, 8), 1)
     if measure == "bearing_temp":
         if hero:

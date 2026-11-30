@@ -1,0 +1,26 @@
+# Lowcountry Power & Light predictive maintenance: data, pipeline, and ML resources.
+# The Databricks App is a separate bundle under app/.
+bundle:
+  name: lowcountry-pdm
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: alyall
+  schema:
+    default: lowcountry_pdm
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://adb-3438839487639471.11.azuredatabricks.net
+
+sync:
+  exclude:
+    - app/**
+    - evidence/**
+    - .venv/**

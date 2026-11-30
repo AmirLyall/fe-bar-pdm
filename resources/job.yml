@@ -1,0 +1,16 @@
+resources:
+  jobs:
+    pdm_refresh:
+      name: lowcountry-pdm-refresh
+      description: Land raw exports, run the Lakeflow pipeline end to end.
+      tasks:
+        - task_key: generate_raw
+          notebook_task:
+            notebook_path: ../src/setup/generate_raw.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: pipeline
+          depends_on: [{task_key: generate_raw}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.pdm_pipeline.id}

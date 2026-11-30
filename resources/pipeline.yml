@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    pdm_pipeline:
+      name: lowcountry-pdm-pipeline
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      channel: CURRENT
+      photon: true
+      configuration:
+        raw_path: /Volumes/${var.catalog}/${var.schema}/raw
+        raw_sensor_table: ${var.catalog}.${var.schema}.pdm_raw_sensor_events
+      libraries:
+        - glob:
+            include: ../src/pipeline/**

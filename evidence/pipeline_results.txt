@@ -1,0 +1,29 @@
+> SELECT 'stations' t, count(*) n FROM alyall.lowcountry_pdm.pdm_dim_station UNION ALL SELECT 'units',count(*) FROM alyall.lowcountry_pdm.pdm_dim_unit UNION ALL SELECT 'assets',count(*) FROM alyall.lowcountry_pdm.pdm_dim_asset UNION ALL SELECT 'sensors',count(*) FROM alyall.lowcountry_pdm.pdm_dim_sensor UNION ALL SELECT 'work_orders',count(*) FROM alyall.lowcountry_pdm.pdm_fact_work_order UNION ALL SELECT 'outages',count(*) FROM alyall.lowcountry_pdm.pdm_fact_outage UNION ALL SELECT 'maint_schedule',count(*) FROM alyall.lowcountry_pdm.pdm_fact_maint_schedule UNION ALL SELECT 'raw_sensor_events',count(*) FROM alyall.lowcountry_pdm.pdm_raw_sensor_events UNION ALL SELECT 'silver_sensor_readings',count(*) FROM alyall.lowcountry_pdm.pdm_silver_sensor_readings UNION ALL SELECT 'silver_sensor_features',count(*) FROM alyall.lowcountry_pdm.pdm_silver_sensor_features UNION ALL SELECT 'gold_asset_health',count(*) FROM alyall.lowcountry_pdm.pdm_gold_asset_health UNION ALL SELECT 'gold_unit_reliability_monthly',count(*) FROM alyall.lowcountry_pdm.pdm_gold_unit_reliability_monthly
+t | n
+stations | 6
+units | 16
+assets | 168
+sensors | 35
+work_orders | 3109
+outages | 130
+maint_schedule | 42
+raw_sensor_events | 70595
+silver_sensor_readings | 69896
+silver_sensor_features | 2359
+gold_asset_health | 168
+gold_unit_reliability_monthly | 560
+
+> SELECT asset_id, asset_name, station_id, bearing_temp_latest, bearing_temp_roc_per_day, vibration_latest, open_emergency, risk_score, health_score, status FROM alyall.lowcountry_pdm.pdm_gold_asset_health ORDER BY risk_score DESC LIMIT 5
+asset_id | asset_name | station_id | bearing_temp_latest | bearing_temp_roc_per_day | vibration_latest | open_emergency | risk_score | health_score | status
+MRS4-IDFANE | ID Fan East | MARSH | 167.6 | 0.804 | 0.278 | 1 | 79.0 | 41.0 | Needs attention
+OAK1-CTG | Combustion Turbine-Generator | OAKDALE | 161.9 | 0.006 | 0.202 | 1 | 53.0 | 60.0 | Warning
+MRS2-TG | Turbine-Generator | MARSH |  |  |  | 0 | 23.0 | 83.0 | Healthy
+CYP3-TG | Turbine-Generator | CYPRESS | 162.0 | 0.004 | 0.11 | 0 | 22.0 | 84.0 | Healthy
+HRN1-HTG | Hydro Turbine-Generator | HERON | 162.0 | 0.003 | 0.107 | 0 | 21.0 | 84.0 | Healthy
+
+> SELECT status, count(*) n FROM alyall.lowcountry_pdm.pdm_gold_asset_health GROUP BY status ORDER BY n DESC
+status | n
+Healthy | 166
+Needs attention | 1
+Warning | 1
+
